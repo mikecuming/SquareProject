@@ -1,0 +1,175 @@
+<apex:page controller="SquareThankYouVerifiedController"
+           action="{!handle}"
+           showHeader="false"
+           sidebar="false"
+           docType="html-5.0"
+           cache="false">
+
+  <apex:pageMessages id="msgs"/>
+
+  <style>
+    .wrap { max-width: 760px; margin: 48px auto; padding: 0 16px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    .card { background: #fff; border: 1px solid #e6e6e6; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.06); padding: 22px; }
+    .row { display: flex; gap: 14px; align-items: center; }
+    .icon { width: 42px; height: 42px; border-radius: 12px; display:flex; align-items:center; justify-content:center; font-size: 22px; }
+    .icon.ok { background: #eaf7ee; color:#1f7a3b; }
+    .icon.warn { background: #fff6e5; color:#8a5a00; }
+    .icon.err{ background: #fdecec; color:#b42318; }
+    h1 { margin: 0; font-size: 20px; }
+    .sub { margin: 8px 0 0; color: #5a5a5a; line-height: 1.4; }
+    .kv { margin-top: 14px; }
+    .kv .item { margin: 8px 0; }
+    .label { font-weight: 700; display: inline-block; min-width: 160px; }
+    code { background: #f6f6f6; padding: 1px 6px; border-radius: 6px; }
+    a { color: #1b5fcc; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .actions { margin-top: 16px; display:flex; gap: 10px; flex-wrap: wrap; align-items:center; }
+    .muted { color:#6b6b6b; font-size: 13px; margin-top: 10px; }
+    .count { font-weight: 700; }
+
+    /* simple "button link" */
+    .btnLink { display:inline-block; padding:10px 14px; border-radius: 10px; border: 1px solid #d7d7d7; background:#fafafa; }
+    .btnLink:hover { background:#f0f0f0; text-decoration:none; }
+  </style>
+
+  <div class="wrap">
+
+    <!-- One form so we can POST persist() via actionFunction -->
+    <apex:form id="frm">
+      <!-- calls persist() (DML) on POST -->
+      <apex:actionFunction name="doPersist" action="{!persist}" rerender="msgs" />
+    </apex:form>
+
+    <!-- ERROR -->
+    <apex:outputPanel rendered="{!hasError}">
+      <div class="card">
+        <div class="row">
+          <div class="icon err">!</div>
+          <div>
+            <h1>We couldn’t confirm your payment</h1>
+            <div class="sub">{!errorMessage}</div>
+          </div>
+        </div>
+
+        <div class="kv">
+          <apex:outputPanel rendered="{!NOT(ISBLANK(orderId))}">
+            <div class="item"><span class="label">OrderId:</span> <code>{!orderId}</code></div>
+          </apex:outputPanel>
+        </div>
+
+        <div class="muted">
+          If you believe you were charged, please contact support and quote the OrderId.
+        </div>
+
+        <!-- Optional: if you still want a way back even on error -->
+        <apex:outputPanel rendered="{!NOT(ISBLANK(finishUrl))}">
+          <div class="actions">
+            <a class="btnLink" href="{!finishUrl}">Finish</a>
+          </div>
+        </apex:outputPanel>
+      </div>
+    </apex:outputPanel>
+
+    <!-- SUCCESS / NOT CONFIRMED -->
+    <apex:outputPanel rendered="{!NOT(hasError)}">
+      <div class="card">
+        <div class="row">
+          <apex:outputPanel rendered="{!paymentStatus == 'PAID'}">
+            <div class="icon ok">✓</div>
+          </apex:outputPanel>
+
+          <apex:outputPanel rendered="{!paymentStatus != 'PAID'}">
+            <div class="icon warn">…</div>
+          </apex:outputPanel>
+
+          <div>
+            <h1>
+              <apex:outputPanel rendered="{!paymentStatus == 'PAID'}">Thank you for your payment!</apex:outputPanel>
+              <apex:outputPanel rendered="{!paymentStatus != 'PAID'}">We’re confirming your payment…</apex:outputPanel>
+            </h1>
+
+            <div class="sub">
+              <apex:outputPanel rendered="{!paymentStatus == 'PAID'}">
+                Your payment has been confirmed.
+              </apex:outputPanel>
+              <apex:outputPanel rendered="{!paymentStatus != 'PAID'}">
+                If you just paid, this can take a few seconds.
+              </apex:outputPanel>
+            </div>
+          </div>
+        </div>
+
+        <div class="kv">
+          <div class="item"><span class="label">Purchase:</span> {!purchaseName}</div>
+          <div class="item"><span class="label">Payment status:</span> {!paymentStatus}</div>
+          <div class="item"><span class="label">Total:</span> {!totalDisplay}</div>
+
+          <apex:outputPanel rendered="{!NOT(ISBLANK(shippingSummary))}">
+            <div class="item"><span class="label">Shipping:</span> {!shippingSummary}</div>
+          </apex:outputPanel>
+
+          <div class="item"><span class="label">OrderId:</span> <code>{!orderId}</code></div>
+
+          <apex:outputPanel rendered="{!NOT(ISBLANK(receiptUrl))}">
+            <div class="item">
+              <span class="label">Receipt:</span>
+              <a href="{!receiptUrl}" target="_blank" rel="noopener noreferrer">View receipt</a>
+            </div>
+          </apex:outputPanel>
+        </div>
+
+        <!-- Finish link (back to Initiated_From_Url__c via finishUrl) -->
+        <apex:outputPanel rendered="{!paymentStatus == 'PAID' && NOT(ISBLANK(finishUrl))}">
+          <div class="actions">
+            <a class="btnLink" href="{!finishUrl}">Finish</a>
+          </div>
+          <div class="muted">You can now close this page, or click Finish to go back.</div>
+        </apex:outputPanel>
+
+        <apex:outputPanel rendered="{!paymentStatus != 'PAID'}">
+          <div class="muted">
+            Auto-refreshing in <span class="count" id="count">6</span>…
+          </div>
+        </apex:outputPanel>
+
+      </div>
+
+      <!-- Auto refresh countdown if NOT CONFIRMED -->
+      <apex:outputPanel rendered="{!paymentStatus != 'PAID'}">
+        <script>
+          (function () {
+            var seconds = 6;
+            var el = document.getElementById('count');
+            var tick = function () {
+              seconds--;
+              if (el) el.textContent = String(seconds);
+              if (seconds <= 0) {
+                window.location.reload();
+                return;
+              }
+              setTimeout(tick, 1000);
+            };
+            setTimeout(tick, 1000);
+          })();
+        </script>
+      </apex:outputPanel>
+
+      <!-- ✅ Auto-persist ONLY when PAID (POST) -->
+      <apex:outputPanel rendered="{!paymentStatus == 'PAID'}">
+        <script>
+          (function () {
+            // run once per page load
+            try {
+              if (!window.__squarePersistRan) {
+                window.__squarePersistRan = true;
+                if (typeof doPersist === 'function') doPersist();
+              }
+            } catch (e) {}
+          })();
+        </script>
+      </apex:outputPanel>
+
+    </apex:outputPanel>
+
+  </div>
+</apex:page>

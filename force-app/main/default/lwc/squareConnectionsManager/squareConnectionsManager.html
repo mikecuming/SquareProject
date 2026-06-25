@@ -1,0 +1,146 @@
+<template>
+  <div class="wrap">
+
+    <div class="header">
+      <div class="headerLeft">
+        <h1 class="title">Square Connections</h1>
+        <p class="sub">Connect Square to enable payments and merchant profile access.</p>
+
+        <template if:true={setupLoaded}>
+          <div class="headerHelp">
+            <div class="helpLabel">Expected Redirect URL</div>
+            <div class="helpRow">
+              <div class="helpValue mono">{expectedRedirectUrl}</div>
+              <button class="btn tiny" onclick={copyExpectedRedirectUrl} disabled={isBusy}>Copy</button>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <div>
+        <button class="btn primary" onclick={handleAdd} disabled={disableAdd}>
+          <span>{connectButtonLabel}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <template if:false={setupLoaded}>
+      <div class="card">
+        <div class="muted">Loading setup…</div>
+      </div>
+    </template>
+
+    <template if:true={setupLoaded}>
+
+      <!-- Setup Card -->
+      <div class="card">
+        <div class="cardHeader">
+          <h2 class="cardTitle">Setup Status</h2>
+          <a class="link" href={customMetadataUrl} target="_blank" rel="noreferrer">Open Custom Metadata</a>
+        </div>
+
+        <div class="grid">
+          <div class="kv">
+            <div class="k">Environment</div>
+            <div class="val"><span class={envPillClass}>{envLabel}</span></div>
+          </div>
+
+          <div class="kv">
+            <div class="k">Config Record</div>
+
+            <template if:true={hasSquareConfig}>
+              <a class="link" href={squareConfigRecordUrl} target="_blank" rel="noreferrer">
+                <span class={squareConfigClass}>{squareConfigText}</span>
+              </a>
+            </template>
+
+            <template if:false={hasSquareConfig}>
+              <span class={squareConfigClass}>{squareConfigText}</span>
+            </template>
+          </div>
+
+          <div class="kv">
+            <div class="k">Redirect URL (configured)</div>
+            <div class="small mono">{redirectUrlValue}</div>
+            <div class="row">
+              <button class="btn tiny" onclick={copyRedirectUrl} disabled={isBusy}>Copy</button>
+            </div>
+          </div>
+
+          <div class="kv">
+            <div class="k">Client ID</div>
+            <div class={clientIdClass}>{clientIdText}</div>
+          </div>
+
+          <div class="kv">
+            <div class="k">Client Secret</div>
+            <div class={clientSecretClass}>{clientSecretText}</div>
+          </div>
+
+          <div class="kv">
+            <div class="k">Redirect URL</div>
+            <div class={redirectUrlClass}>{redirectUrlText}</div>
+          </div>
+        </div>
+
+        <template if:true={hasWarnings}>
+          <div class="warnBox">
+            <div class="warnTitle">Warnings</div>
+            <ul class="warnList">
+              <template for:each={warnings} for:item="w">
+                <li key={w}>{w}</li>
+              </template>
+            </ul>
+          </div>
+        </template>
+      </div>
+
+      <!-- Connections -->
+      <div class="card">
+        <div class="cardHeader">
+          <h2 class="cardTitle">Connections ({connectionsCount})</h2>
+          <div class="muted">Remove disconnects in Square and deletes the record.</div>
+        </div>
+
+        <template if:false={hasConnections}>
+          <div class="empty">
+            <div class="emptyTitle">No connections yet</div>
+            <div class="emptySub">Click “Connect Square” to add the first one.</div>
+          </div>
+        </template>
+
+        <template if:true={hasConnections}>
+          <div class="list">
+            <template for:each={connections} for:item="c">
+              <div class="item" key={c.id}>
+                <div class="itemTop">
+                  <div>
+                    <div class="itemTitle">
+                      <span>{c.merchantDisplay}</span>
+                      <span class={c.statusClass}>{c.status}</span>
+                    </div>
+
+                    <div class="itemMeta">
+                      <div><span class="label">Merchant ID:</span> <span class="mono">{c.merchantId}</span></div>
+                      <div><span class="label">Expires:</span> {c.expiresDisplay}</div>
+                    </div>
+                  </div>
+
+                  <div class="actions">
+                    <button class="btn danger"
+                            data-id={c.id}
+                            onclick={handleRemove}
+                            disabled={isBusy}>
+                      Remove Connection
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </template>
+      </div>
+    </template>
+  </div>
+</template>

@@ -1,0 +1,48 @@
+<template>
+  <div class="wrap">
+    <div class="card">
+      <div class="head">
+        <div>
+          <h1 class="title">Make a Donation</h1>
+          <p class="sub">Secure checkout powered by Square.</p>
+        </div>
+      </div>
+
+      <template if:true={errorMsg}>
+        <div class="banner danger">{errorMsg}</div>
+      </template>
+
+      <template if:true={infoMsg}>
+        <div class="banner info">{infoMsg}</div>
+      </template>
+
+      <div class="grid">
+        <div class="kv">
+          <div class="k">Amount ({currency})</div>
+          <input class="input" type="number" min="1" step="1" value={amount} oninput={onAmountInput} />
+          <div class="hint">Enter dollars. We’ll convert to cents.</div>
+        </div>
+
+        <div class="kv">
+          <div class="k">Name (optional)</div>
+          <input class="input" type="text" value={name} oninput={onNameInput} />
+        </div>
+
+        <div class="kv">
+          <div class="k">Email (optional)</div>
+          <input class="input" type="email" value={email} oninput={onEmailInput} />
+        </div>
+      </div>
+
+      <div class="row">
+        <button class="btn primary" onclick={handleDonate} disabled={donateDisabled}>
+          <span>{donateLabel}</span>
+        </button>
+      </div>
+
+      <div class="fine">
+        You’ll be redirected to Square’s secure hosted checkout page.
+      </div>
+    </div>
+  </div>
+</template>

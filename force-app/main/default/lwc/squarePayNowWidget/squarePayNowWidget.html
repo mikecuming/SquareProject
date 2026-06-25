@@ -1,0 +1,67 @@
+<template>
+  <div class="wrap">
+    <template if:true={errorMsg}>
+      <div class="msg error">{errorMsg}</div>
+    </template>
+
+    <template if:true={infoMsg}>
+      <div class="msg info">{infoMsg}</div>
+    </template>
+
+    <template if:true={hasConnection}>
+      <div class="field">
+        <label class="label">Product</label>
+        <select class="select" value={selectedVariationId} onchange={handleProductChange}>
+          <option value="">-- Select --</option>
+          <template for:each={products} for:item="p">
+            <option key={p.variationId} value={p.variationId}>
+              {p.name} — {p.displayPrice}
+            </option>
+          </template>
+        </select>
+      </div>
+
+      <template if:true={selectedProduct}>
+        <div class="card">
+          <template if:true={selectedProduct.imageUrl}>
+            <img class="thumb" src={selectedProduct.imageUrl} alt="Product image"/>
+          </template>
+
+          <div class="meta">
+            <div class="title">{selectedProduct.name}</div>
+            <div class="price">{selectedProduct.displayPrice}</div>
+
+            <template if:true={selectedProduct.description}>
+              <div class="desc">{selectedProduct.description}</div>
+            </template>
+
+            <div class="row">
+              <label class="label small">Qty</label>
+              <input class="input" type="number" min="1" value={quantity} onchange={handleQtyChange}/>
+            </div>
+
+            <div class="row">
+              <label class="label small">Name (optional)</label>
+              <input class="input" value={buyerName} onchange={handleNameChange}/>
+            </div>
+
+            <div class="row">
+              <label class="label small">Email (optional)</label>
+              <input class="input" type="email" value={buyerEmail} onchange={handleEmailChange}/>
+            </div>
+
+            <button class="btn" disabled={payDisabled} onclick={handlePay}>
+              {payLabel}
+            </button>
+          </div>
+        </div>
+      </template>
+    </template>
+
+    <template if:false={hasConnection}>
+      <div class="muted">
+        Configure a Square Connection in App Builder (property: <b>Square Connection</b>).
+      </div>
+    </template>
+  </div>
+</template>

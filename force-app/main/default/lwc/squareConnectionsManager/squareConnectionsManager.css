@@ -1,0 +1,247 @@
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.headerLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.headerHelp {
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  border-radius: 14px;
+  padding: 10px 12px;
+  max-width: 760px;
+}
+
+.helpLabel {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.helpRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.helpValue {
+  font-size: 12px;
+  color: #111827;
+  word-break: break-all;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.sub {
+  margin: 6px 0 0;
+  color: #6b7280;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
+  margin-bottom: 14px;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.cardTitle {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.link {
+  font-weight: 800;
+  color: #1d4ed8;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.link:hover { text-decoration: underline; }
+
+.muted { color: #6b7280; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kv {
+  border: 1px solid #f3f4f6;
+  border-radius: 12px;
+  padding: 10px;
+  background: #fafafa;
+}
+
+.k { color: #6b7280; font-size: 12px; margin-bottom: 4px; }
+.val { font-weight: 800; }
+.val.ok { color: #065f46; }
+.val.bad { color: #991b1b; }
+
+.small {
+  font-size: 12px;
+  color: #374151;
+  margin-top: 6px;
+  word-break: break-all;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.warnBox {
+  margin-top: 12px;
+  border-radius: 12px;
+  padding: 10px;
+  border: 1px solid #fecaca;
+  background: #fff1f2;
+  color: #991b1b;
+}
+
+.warnTitle { font-weight: 800; margin-bottom: 6px; }
+.warnList { margin: 0; padding-left: 18px; }
+
+.list { display: flex; flex-direction: column; gap: 10px; }
+
+.item {
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 12px;
+  background: #ffffff;
+}
+
+.itemTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.itemTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 900;
+}
+
+.itemMeta {
+  margin-top: 8px;
+  display: grid;
+  gap: 4px;
+  color: #111827;
+}
+
+.label { color: #6b7280; }
+.scopes { margin-top: 10px; color: #374151; }
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 140px;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.btn:hover { background: #f9fafb; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn.primary {
+  border-color: #111827;
+  background: #111827;
+  color: #fff;
+}
+.btn.primary:hover { background: #0b1220; }
+
+.btn.danger {
+  border-color: #fecaca;
+  color: #991b1b;
+  background: #fff1f2;
+}
+.btn.danger:hover { background: #ffe4e6; }
+
+.btn.tiny {
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  border: 1px solid #e5e7eb;
+  background: #f3f4f6;
+  color: #111827;
+  white-space: nowrap;
+}
+.pill.prod { background: #ecfeff; border-color: #a5f3fc; color: #155e75; }
+.pill.sandbox { background: #fff7ed; border-color: #fed7aa; color: #9a3412; }
+
+.pill.active { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+.pill.inactive { background: #f3f4f6; border-color: #e5e7eb; color: #374151; }
+.pill.revoked { background: #fff1f2; border-color: #fecaca; color: #991b1b; }
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+.banner {
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #111827;
+}
+.banner.info { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+.banner.danger { background: #fff1f2; border-color: #fecaca; color: #991b1b; }
+
+.empty {
+  padding: 22px 10px;
+  text-align: center;
+  color: #6b7280;
+}
+.emptyTitle { font-weight: 900; color: #111827; margin-bottom: 4px; }
+.emptySub { color: #6b7280; }

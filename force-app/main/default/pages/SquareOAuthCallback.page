@@ -1,0 +1,109 @@
+<apex:page controller="SquareOAuthCallback"
+           action="{!handle}"
+           showHeader="true"
+           sidebar="false"
+           docType="html-5.0">
+
+  <apex:pageMessages id="msgs"/>
+
+  <style>
+    .wrap { max-width: 720px; margin: 48px auto; padding: 0 16px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    .card { background: #fff; border: 1px solid #e6e6e6; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.06); padding: 22px; }
+    .row { display: flex; gap: 14px; align-items: center; }
+    .icon { width: 42px; height: 42px; border-radius: 12px; display:flex; align-items:center; justify-content:center; font-size: 22px; }
+    .icon.ok { background: #eaf7ee; color:#1f7a3b; }
+    .icon.err{ background: #fdecec; color:#b42318; }
+    h1 { margin: 0; font-size: 20px; }
+    .sub { margin: 8px 0 0; color: #5a5a5a; line-height: 1.4; }
+    .actions { margin-top: 16px; display:flex; gap: 10px; flex-wrap: wrap; }
+    .muted { color:#6b6b6b; font-size: 13px; margin-top: 10px; }
+    .count { font-weight: 700; }
+    .sectionTitle { margin: 26px 0 10px; font-size: 14px; color:#333; text-transform: uppercase; letter-spacing: .04em; }
+    code { background: #f6f6f6; padding: 1px 6px; border-radius: 6px; }
+  </style>
+
+  <div class="wrap">
+
+    <!-- Success view (default) -->
+    <apex:outputPanel rendered="{!hasReturnUrl}">
+      <div class="card">
+        <div class="row">
+          <div class="icon ok">✓</div>
+          <div>
+            <h1>Square successfully connected</h1>
+            <div class="sub">
+              You’ll be redirected back in <span class="count" id="count">3</span>…
+            </div>
+          </div>
+        </div>
+
+        <apex:form>
+          <div class="actions">
+            <apex:commandButton value="Continue now" action="{!continueRedirect}"/>
+          </div>
+        </apex:form>
+
+        <div class="muted">
+          If you aren’t redirected automatically, click “Continue now”.
+        </div>
+      </div>
+
+      <!-- Auto redirect countdown -->
+      <script>
+        (function () {
+          var seconds = 3;
+          var el = document.getElementById('count');
+          var target = '{!JSENCODE(returnUrl)}';
+
+          var tick = function () {
+            seconds--;
+            if (el) el.textContent = String(seconds);
+            if (seconds <= 0) {
+              window.location.assign(target);
+              return;
+            }
+            setTimeout(tick, 1000);
+          };
+          setTimeout(tick, 1000);
+        })();
+      </script>
+    </apex:outputPanel>
+
+    <!-- Error / no-return-url view -->
+    <apex:outputPanel rendered="{!!hasReturnUrl}">
+      <div class="card">
+        <div class="row">
+          <div class="icon err">!</div>
+          <div>
+            <h1>We couldn’t complete the connection</h1>
+            <div class="sub">
+              Please review the message above. If you’re testing, add <code>?debug=1</code> to see details.
+            </div>
+          </div>
+        </div>
+      </div>
+    </apex:outputPanel>
+
+    <!-- Debug (only when debugMode=true) -->
+    <apex:outputPanel rendered="{!debugMode}">
+      <div class="sectionTitle">Debug details</div>
+
+      <h3>Query Parameters</h3>
+      <apex:pageBlock>
+        <apex:pageBlockTable value="{!params}" var="p">
+          <apex:column headerValue="Name" value="{!p.name}"/>
+          <apex:column headerValue="Value" value="{!p.value}"/>
+        </apex:pageBlockTable>
+      </apex:pageBlock>
+
+      <h3>Request Headers</h3>
+      <apex:pageBlock>
+        <apex:pageBlockTable value="{!headers}" var="h">
+          <apex:column headerValue="Header" value="{!h.name}"/>
+          <apex:column headerValue="Value" value="{!h.value}"/>
+        </apex:pageBlockTable>
+      </apex:pageBlock>
+    </apex:outputPanel>
+
+  </div>
+</apex:page>
